@@ -144,7 +144,7 @@ window.pytheasArchitecture = (() => {
       }
     }
     const root = measure(tree, true);
-    const strength = model.inclined ? (model.angle ?? 3.4) / 3.4 : 0;
+    const strength = model.inclined ? (model.angle ?? 2) / 3.4 : 0;
     const relief = Math.min(strength, 1.8);
     const matrix = strength ? [1, .06 * strength, -.13 * strength, 1 - .08 * strength] : flatMatrix;
     const frames = [];

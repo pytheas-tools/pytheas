@@ -4,10 +4,10 @@ Pytheas est un outil de revue de code. Sa CLI analyse les sources JavaScript, Ty
 
 ## Lancer une revue
 
-Avec Node.js 22 ou supérieur, lance cette commande depuis le projet à analyser. Remplace `OWNER/REPO` et `pytheas-preview` par le dépôt GitHub et la branche qui hébergent Pytheas.
+Avec Node.js 22 ou supérieur, lance cette commande depuis le projet à analyser.
 
 ```sh
-npx --package='github:OWNER/REPO#pytheas-preview' -- pytheas review ./src
+npx --package='github:pytheas-tools/pytheas#pytheas-reloaded' -- pytheas review ./src
 ```
 
 Depuis un clone de Pytheas, tu peux aussi installer la commande en local avec `npm ci` puis `npm link`. Place-toi ensuite dans le projet à analyser.

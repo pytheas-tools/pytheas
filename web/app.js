@@ -64,7 +64,7 @@ let architectureVisible = true;
 let architectureFolder = '';
 let architectureFile = null;
 let pathContextFile = null;
-let graphAngle = 3.4;
+let graphAngle = 2;
 let lastInclinedAngle = graphAngle;
 const closedEntryKinds = new Set();
 

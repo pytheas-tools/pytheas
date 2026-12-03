@@ -176,16 +176,18 @@ window.pytheasArchitecture = (() => {
         point(x + width / 2, y + height / 2, depth);
       const vertex = box.vertex ?? { node: { id: box.path, file: box.path, label: box.label, kind: box.kind } };
       const members = box.members ?? [vertex];
+      const selected = related(box.path);
       const card = {
         ...position, key: box.path, width, height, vertex, count: members.length, hue: colorGroup.hue ?? 150,
-        context: box.context, related: architecture && related(vertex.node.file),
+        context: box.context, related: architecture && selected,
+        dimmed: architecture && Boolean(model.current) && !selected,
         active: members.some(({ node }) => node.id === model.current),
         visited: members.some(({ visited }) => visited),
       };
       placed.push(card);
       if (directory) frames.push({
         path: box.path, label: box.label, fileFrame: box.fileFrame, heading: card,
-        corners, depth, hue: colorGroup.hue, colorGroup, context: box.context, selected: related(box.path),
+        corners, depth, hue: colorGroup.hue, colorGroup, context: box.context, dimmed: card.dimmed, selected,
       });
       if (architecture || !directory) groups.set(box.path, card);
       if (box.fileFrame || box.fileCard || (!directory && !box.vertex)) fileAnchors.set(vertex.node.file, card);
@@ -229,6 +231,10 @@ window.pytheasArchitecture = (() => {
       const inferred = link.inferred ?? link.edge?.kind === 'candidate';
       const key = JSON.stringify([from.key, to.key, background, background && inferred]);
       const active = !background && (from.active || to.active || from.related || to.related || link.visited);
+      if (architecture && active) {
+        from.dimmed = false;
+        to.dimmed = false;
+      }
       if (connections.has(key)) {
         const connection = connections.get(key);
         connection.typeOnly &&= link.typeOnly;
@@ -260,14 +266,14 @@ window.pytheasArchitecture = (() => {
 
   function drawFolders(context, frames, relief, light) {
     context.lineWidth = 2;
-    for (const { corners, shade, hue, context: background, selected } of frames) {
+    for (const { corners, shade, hue, context: background, dimmed, selected } of frames) {
       const [a, b, c, d] = corners;
       const saturation = hue === null ? 14 : light ? 58 : 40;
       const range = hue === null ? 6 : 16;
       const surface = light ? (hue === null ? 96 : 94) - range * shade : (hue === null ? 16 : 21) + range * shade;
       const color = (lightness) => `hsl(${hue ?? 150} ${saturation}% ${lightness}%)`;
       const stroke = color(light ? selected ? 30 : 45 : selected ? 76 : 57);
-      context.globalAlpha = background ? .5 : 1;
+      context.globalAlpha = dimmed || background ? .25 : 1;
       context.lineWidth = selected ? 3 : 2;
       if (relief) {
         const base = (point) => ({ x: point.x + 5 * relief, y: point.y + 10 * relief });
@@ -296,10 +302,10 @@ window.pytheasArchitecture = (() => {
     const start = { x: from.x + startOffset.x, y: from.y + startOffset.y };
     const end = { x: to.x - endOffset.x, y: to.y - endOffset.y };
     const bend = Math.max(18, Math.min(140, Math.hypot(end.x - start.x, end.y - start.y) * .38));
-    context.globalAlpha = active ? .96 : background ? .5 : focused ? .12 : typeOnly ? .46 : .60;
+    context.globalAlpha = active ? .96 : background ? .25 : focused ? .12 : typeOnly ? .46 : .60;
     context.strokeStyle = inferred ? colors.inferred : active ? colors.active : colors.link;
     context.fillStyle = context.strokeStyle;
-    context.lineWidth = active ? 2.8 : 1.7;
+    context.lineWidth = active ? 3.92 : 2.38;
     context.setLineDash(typeOnly || inferred ? [5, 5] : []);
     context.beginPath();
     context.moveTo(start.x, start.y);

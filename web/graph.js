@@ -163,6 +163,7 @@ window.createPytheasGraph = function createPytheasGraph(panel, options) {
       card.dataset.file = node.file;
       card.dataset.kind = edge?.kind ?? '';
       if (group.context) card.dataset.context = 'true';
+      if (group.dimmed) card.dataset.dimmed = 'true';
       if (group.related) card.dataset.related = 'true';
       if (group.active) card.setAttribute('aria-current', 'true');
       if (group.visited) card.dataset.visited = 'true';

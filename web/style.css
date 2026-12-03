@@ -67,6 +67,15 @@ h3 { font-size: 14px; }
 .pane-head { flex: none; display: grid; gap: 10px; padding: 17px 16px 14px; border-bottom: 1px solid var(--border); }
 .flow-head { gap: 7px; padding: 21px 22px 17px; }
 .inspect-head { gap: 7px; }
+.inspect-head-row { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+.inspect-head-row .eyebrow { overflow-wrap: anywhere; }
+#inspect-minimize { flex: none; display: grid; place-items: center; inline-size: 30px; min-height: 30px; padding: 0; font-size: 20px; line-height: 1; }
+#inspect-minimize[aria-pressed="true"] span { transform: scaleX(-1); }
+@media (min-width: 721px) {
+  .workspace[data-inspect-collapsed="true"] :is(#inspect-kind, #inspector-heading, #inspect-location, #inspect-tabs, #inspect-body, [data-splitter="right"]) { display: none; }
+  .workspace[data-inspect-collapsed="true"] .inspect-head { padding-inline: 6px; border-bottom: 0; }
+  .workspace[data-inspect-collapsed="true"] .inspect-head-row { justify-content: center; }
+}
 #inspector-heading { font: 700 16px/1.3 var(--mono); overflow-wrap: anywhere; }
 .eyebrow { color: var(--green); font-size: 12px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; }
 .location { color: var(--muted); font: 12px/1.4 var(--mono); overflow-wrap: anywhere; }
@@ -75,7 +84,7 @@ h3 { font-size: 14px; }
 .segmented button:hover { background: var(--raised); }
 .segmented button[aria-pressed="true"] { background: var(--accent-bg); border-color: var(--accent-border); }
 .scroll { min-block-size: 0; flex: 1; overflow: auto; overscroll-behavior: contain; }
-.explorer-list { padding: 10px 8px; }
+.explorer-list { padding: 10px 8px; scroll-padding-block-start: 2.25rem; }
 .group { padding: 10px 8px 4px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 .list-button, .branch, .step { display: grid; width: 100%; gap: 3px; }
 .list-button { background: transparent; border-color: transparent; padding: 7px 8px; }
@@ -132,8 +141,8 @@ h3 { font-size: 14px; }
 .graph-card.architecture-file { box-shadow: 0 2px 6px var(--shadow); }
 .graph-card.architecture-file .graph-name, .graph-card.architecture-folder .graph-name { white-space: nowrap; }
 .graph-card.architecture-folder:hover { background: var(--card-bg); }
-.graph-card[data-context="true"] { opacity: .5; }
-.graph-card[data-context="true"]:is(:hover, :focus-visible) { opacity: 1; }
+.graph-card:is([data-context="true"], [data-dimmed="true"]) { opacity: .25; }
+.graph-card:is([data-context="true"], [data-dimmed="true"]):is(:hover, :focus-visible) { opacity: 1; }
 .graph-card[data-related="true"] { border-color: var(--green); }
 .graph-card:has(> .graph-extension) { padding-inline-end: var(--extension-space); }
 .graph-extension {
@@ -157,12 +166,13 @@ h3 { font-size: 14px; }
 .graph-key::before { content: ''; inline-size: 14px; border-top: 2px solid var(--muted); }
 .graph-key.inferred::before { border-top: 2px dashed var(--amber); }
 .graph-key.type-only::before { border-top-style: dashed; }
-.graph-context-key::before { opacity: .5; }
+.graph-context-key::before { opacity: .25; }
 .entry-group { margin: 3px 0 7px; }
 .entry-group > summary {
   cursor: pointer; color: var(--ink); padding: 8px; border-radius: 6px;
   background: var(--raised); font-size: 12px; font-weight: 650;
 }
+.entry-group[open] > summary { position: sticky; inset-block-start: 0; z-index: 1; }
 .entry-group > summary:hover { background: var(--accent-bg); }
 .graph-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-inline-start: auto; }
 .graph-controls button { inline-size: 33px; min-block-size: 32px; padding: 0; text-align: center; font: 16px/1 var(--mono); }
@@ -237,7 +247,7 @@ h3 { font-size: 14px; }
   .workspace[data-pane="explore"] #explore,
   .workspace[data-pane="flow"] #flow,
   .workspace[data-pane="inspect"] #inspect { display: flex; }
-  #graph-expand { display: none; }
+  #graph-expand, #inspect-minimize { display: none; }
   .graph-controls button { min-block-size: 44px; inline-size: 44px; }
   .statusbar { gap: 4px 8px; padding-inline: 8px; }
   #theme-toggle { min-height: 44px; }

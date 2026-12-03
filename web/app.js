@@ -420,8 +420,8 @@ function graphDetail(vertex) {
   };
 }
 
-function renderFlowMode() {
-  $('.flow-head').hidden = architectureVisible;
+function renderFlowMode(entry) {
+  $('.flow-head').hidden = architectureVisible || ['Événement', 'HTTP', 'DOM'].includes(entry?.kind);
   $('#architecture-home').setAttribute('aria-pressed', String(architectureVisible));
   $('#graph-viewport').setAttribute('aria-label', architectureVisible ? 'Graphe d’architecture' : 'Graphe du parcours');
   $('#resume-path').hidden = !architectureVisible || !trail.length;
@@ -484,13 +484,13 @@ function renderArchitecture() {
 }
 
 function renderFlow() {
-  renderFlowMode();
+  const entry = entries.get(activeEntry);
+  renderFlowMode(entry);
   if (architectureVisible) {
     renderArchitecture();
     return;
   }
   const node = currentNode();
-  const entry = entries.get(activeEntry);
   const first = nodes.get(trail[0]?.node);
   $('#flow-kind').textContent = entry?.kind || first?.kind || '';
   $('#flow-heading').textContent = entry?.label || first?.label || 'Parcours';

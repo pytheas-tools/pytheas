@@ -119,7 +119,13 @@
       aria-controls="inspect" aria-label="Largeur du volet droit" aria-valuenow="20" tabindex="0"></div>
     <section id="inspect" class="pane inspector" aria-labelledby="inspector-heading">
       <div class="pane-head inspect-head">
-        <p class="eyebrow" id="inspect-kind">Code source</p>
+        <div class="inspect-head-row">
+          <p class="eyebrow" id="inspect-kind">Code source</p>
+          <button id="inspect-minimize" type="button" aria-controls="inspect"
+            aria-label="Volet droit replié" aria-pressed="false" title="Replier le volet droit">
+            <span aria-hidden="true">›</span>
+          </button>
+        </div>
         <h2 id="inspector-heading"></h2>
         <p class="location" id="inspect-location"></p>
         <div id="inspect-tabs" class="segmented" aria-label="Contenu du panneau">

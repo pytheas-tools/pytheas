@@ -3,9 +3,16 @@
 (() => {
   const workspace = document.querySelector('#workspace');
   const handles = [...workspace.querySelectorAll('[data-splitter]')];
+  const minimize = document.querySelector('#inspect-minimize');
   const preferences = { left: .2, right: .2 };
   const storageKey = (side) => `pytheas:pane-width:${side}`;
+  const minimizedKey = 'pytheas:pane-width:right-minimized';
   const minimum = 120;
+  const collapsedRightWidth = 44;
+  let rightMinimized = false;
+  try {
+    rightMinimized = localStorage.getItem(minimizedKey) === 'true';
+  } catch {}
   let available = workspace.clientWidth;
   let drag;
 
@@ -28,11 +35,15 @@
 
   function render() {
     if (available <= 720) return;
+    minimize.setAttribute('aria-pressed', String(rightMinimized));
+    minimize.title = rightMinimized ? 'Ouvrir le volet droit' : 'Replier le volet droit';
+    workspace.dataset.inspectCollapsed = String(rightMinimized);
     for (const handle of handles) {
       const side = handle.dataset.splitter;
       const width = size(side);
       const percent = (pixels) => (pixels / available * 100).toFixed(1);
-      workspace.style.setProperty(`--pane-${side}`, `${width}px`);
+      const displayedWidth = side === 'right' && rightMinimized ? collapsedRightWidth : width;
+      workspace.style.setProperty(`--pane-${side}`, `${displayedWidth}px`);
       handle.setAttribute('aria-valuemin', percent(minimum));
       handle.setAttribute('aria-valuemax', percent(maximum()));
       handle.setAttribute('aria-valuenow', percent(width));
@@ -48,6 +59,7 @@
   function save(side) {
     try {
       localStorage.setItem(storageKey(side), preferences[side]);
+      if (side === 'right') localStorage.setItem(minimizedKey, String(rightMinimized));
     } catch {}
   }
 
@@ -110,6 +122,13 @@
       save(side);
     });
   }
+
+  minimize.addEventListener('click', () => {
+    if (available <= 720) return;
+    rightMinimized = !rightMinimized;
+    render();
+    save('right');
+  });
 
   new ResizeObserver(([entry]) => {
     available = entry.contentRect.width;

@@ -20,9 +20,10 @@ Ouvre l’URL locale affichée dans le terminal. Le serveur utilise le port 4173
 
 ### Choisir les sources
 
-Tu peux réunir plusieurs dossiers dans une seule carte. Répète `--exclude` pour ignorer des sous-dossiers. Les exclusions relatives sont évaluées depuis l’ancêtre commun des dossiers analysés. Avec un seul dossier, elles partent de ce dossier.
+Tu peux réunir plusieurs dossiers dans une seule carte. Répète `--exclude` pour ignorer des sous-dossiers. Les chemins préfixés par `./` ou `../` sont d’abord résolus depuis le dossier courant. Si ce chemin ne désigne pas un sous-dossier des sources, Pytheas essaie depuis l’ancêtre commun des sources. Un chemin relatif comme `test` est directement résolu depuis cet ancêtre, ou depuis le dossier analysé quand il n’y en a qu’un.
 
 ```sh
+pytheas review ./src --exclude ./src/test
 pytheas review ./src ./shared --exclude src/generated --exclude shared/fixtures
 ```
 

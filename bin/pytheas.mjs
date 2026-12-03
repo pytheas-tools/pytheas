@@ -24,7 +24,8 @@ const usage = `Pytheas · Revue de code
   pytheas serve [dossier généré] [--port 4173]
 
 Les dossiers sources sont réunis dans une seule revue.
---exclude peut être répété. Les chemins relatifs partent de l’ancêtre commun des sources.
+--exclude peut être répété. Un chemin préfixé par ./ ou ../ est d’abord résolu depuis le dossier courant.
+Les autres chemins relatifs partent de l’ancêtre commun des sources.
 Le serveur essaie le port suivant si le port demandé est occupé.
 Sans --out, review écrit dans dist sur le port 4173, ou dans dist/<port> sur un autre port.
 
@@ -35,12 +36,12 @@ function inside(directory, file) {
   return relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
 }
 
-async function outputPath(file) {
+async function canonicalPath(file) {
   try {
     return await realpath(file);
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
-    return path.join(await outputPath(path.dirname(file)), path.basename(file));
+    return path.join(await canonicalPath(path.dirname(file)), path.basename(file));
   }
 }
 
@@ -79,7 +80,7 @@ async function build(sources, values) {
   const sourceRoots = resolved.filter((source) => !resolved.some((parent) => parent !== source && inside(parent, source)));
   let root = sourceRoots[0];
   while (sourceRoots.some((source) => !inside(root, source))) root = path.dirname(root);
-  const output = await outputPath(path.resolve(values.out ?? 'dist'));
+  const output = await canonicalPath(path.resolve(values.out ?? 'dist'));
   if (sourceRoots.some((source) => inside(output, source))) {
     throw new Error('Le dossier de sortie doit être distinct de la source.');
   }
@@ -87,13 +88,18 @@ async function build(sources, values) {
   const name = values.name?.trim() || inferred || 'Revue';
   const identity = sourceRoots.length === 1 ? root : JSON.stringify(sourceRoots.toSorted());
   const projectId = values.id?.trim() || createHash('sha256').update(identity).digest('hex').slice(0, 20);
-  const exclusions = (values.exclude ?? []).map((value) => {
-    const folder = path.resolve(root, value);
-    if (!sourceRoots.some((source) => folder !== source && inside(source, folder))) {
+  const isSourceSubfolder = (folder) => sourceRoots.some((source) => folder !== source && inside(source, folder));
+  const exclusions = await Promise.all((values.exclude ?? []).map(async (value) => {
+    if (/^\.{1,2}[\\/]/.test(value)) {
+      const fromCwd = await canonicalPath(path.resolve(value));
+      if (isSourceSubfolder(fromCwd)) return fromCwd;
+    }
+    const folder = await canonicalPath(path.resolve(root, value));
+    if (!isSourceSubfolder(folder)) {
       throw new Error(`Exclusion hors d’un sous-dossier des sources : ${value}`);
     }
     return folder;
-  });
+  }));
   const zones = await loadZones(values.zones);
   const project = analyze(root, name, projectId, output, exclusions, sourceRoots);
   for (const issue of project.diagnostics) console.warn(`Pytheas · Analyse Java partielle · ${issue.file} · ${issue.message}`);

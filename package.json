@@ -1,14 +1,20 @@
 {
-    "name": "pytheas-core",
-    "version": "0.1.0",
-    "description": "Pytheas core",
-    "scripts": {
-        "postinstall": "cd packages/pytheas-ui-static-dependencies/ && npm run build",
-        "outdated": "npx lerna exec --no-bail -- npm outdated"
-    },
-    "author": "Vincent Ogloblinsky <vincent.ogloblinsky@gmail.com>",
-    "license": "MIT",
-    "devDependencies": {
-        "lerna": "^3.13.4"
-    }
+  "name": "pytheas-reloaded",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "pytheas": "./bin/pytheas.mjs"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "java-parser": "3.0.1",
+    "parse5": "7.3.0",
+    "typescript": "5.9.3"
+  }
 }

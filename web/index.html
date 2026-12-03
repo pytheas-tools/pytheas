@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="fr" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const scheme = localStorage.getItem('pytheas:color-scheme');
+      if (scheme === 'light' || scheme === 'dark') document.querySelector('meta[name="color-scheme"]').content = scheme;
+    } catch {}
+  </script>
+  <meta name="description" content="Explorer le code source et conserver une trace de sa revue.">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <title>Pytheas — Revue de code</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="project.js"></script>
+  <script defer src="architecture.js"></script>
+  <script defer src="graph.js"></script>
+  <script defer src="splitters.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#flow">Aller au parcours</a>
+  <nav class="mobile-nav" aria-label="Panneaux">
+    <button type="button" data-pane="explore" aria-pressed="false">Explorer</button>
+    <button type="button" data-pane="flow" aria-pressed="true">Parcours</button>
+    <button type="button" data-pane="inspect" aria-pressed="false">Code et revue</button>
+  </nav>
+  <main class="workspace" id="workspace" data-pane="flow">
+    <aside id="explore" class="pane sidebar" aria-label="Exploration">
+      <div class="pane-head">
+        <h2>Explorateur</h2>
+        <div class="segmented" aria-label="Mode d’exploration">
+          <button type="button" data-view="entries">Entrées</button>
+          <button type="button" data-view="symbols">Code</button>
+          <button type="button" data-view="journal">Journal</button>
+        </div>
+        <label class="sr-only" for="search">Rechercher dans l’explorateur</label>
+        <input id="search" type="search" placeholder="Rechercher…">
+        <label class="sr-only" for="filter">Filtrer les résultats</label>
+        <select id="filter"></select>
+        <div id="zones-control" hidden>
+          <label class="sr-only" for="zones">Zone fonctionnelle</label>
+          <select id="zones"></select>
+        </div>
+      </div>
+      <div class="explorer-list scroll" id="explorer-list"></div>
+      <div class="sidebar-foot" id="summary"></div>
+    </aside>
+    <div class="pane-splitter" data-splitter="left" role="separator" aria-orientation="vertical"
+      aria-controls="explore" aria-label="Largeur du volet gauche" aria-valuenow="20" tabindex="0"></div>
+    <section id="flow" class="pane flow" aria-labelledby="flow-heading" tabindex="-1">
+      <div class="pane-head flow-head" hidden>
+        <div class="eyebrow" id="flow-kind"></div>
+        <h1 id="flow-heading">Parcours</h1>
+        <div class="location" id="flow-location"></div>
+      </div>
+      <div class="flow-toolbar">
+        <button id="architecture-home" type="button" aria-pressed="true">Architecture</button>
+        <button id="resume-path" type="button" hidden>Reprendre le parcours</button>
+        <button id="architecture-angle" type="button" aria-pressed="true">Vue inclinée</button>
+        <div id="path-mode" class="segmented" role="group" aria-label="Vue du parcours" hidden>
+          <button type="button" data-flow-mode="graph" aria-pressed="true">Graphe</button>
+          <button type="button" data-flow-mode="list" aria-pressed="false">Liste</button>
+        </div>
+        <div id="path-direction" class="segmented" role="group" aria-label="Direction des liens" hidden>
+          <button type="button" data-direction="out" aria-pressed="true">Suite</button>
+          <button type="button" data-direction="in" aria-pressed="false">Usages</button>
+        </div>
+        <button id="graph-expand" type="button" aria-pressed="false">Agrandir</button>
+      </div>
+      <div class="graph-panel" id="graph-panel">
+        <nav id="architecture-crumbs" class="graph-level architecture-crumbs" aria-label="Dossier affiché"></nav>
+        <div id="path-level" class="graph-level segmented" role="group" aria-label="Niveau de détail" hidden>
+          <button type="button" data-graph-level="0" aria-pressed="true">Fichiers</button>
+          <button type="button" data-graph-level="1" aria-pressed="false">Symboles</button>
+          <button type="button" data-graph-level="2" aria-pressed="false">Code</button>
+        </div>
+        <p id="graph-help" class="sr-only">Utilise les flèches pour déplacer la vue, les touches plus et moins pour zoomer et zéro pour recentrer.</p>
+        <div class="graph-viewport" id="graph-viewport" tabindex="0" role="region" aria-label="Graphe du parcours" aria-describedby="graph-help">
+          <canvas id="graph-links" aria-hidden="true"></canvas>
+          <div class="graph-world" id="graph-world"></div>
+        </div>
+        <div class="graph-footer">
+          <div id="architecture-legend" class="graph-legend">
+            <span class="graph-key">Import ou réexport</span>
+            <span class="graph-key type-only">Types uniquement</span>
+          </div>
+          <div id="path-legend" class="graph-legend" hidden>
+            <span class="graph-key">Lien direct</span>
+            <span class="graph-key inferred">Lien à confirmer</span>
+            <span class="graph-key graph-context-key">Contexte</span>
+          </div>
+          <div class="graph-controls" role="group" aria-label="Caméra du graphe">
+            <label class="graph-angle-control">
+              <span>Angle</span>
+              <input id="graph-angle" type="range" min="0" max="15" step="0.1" value="3.4" aria-valuetext="3,4 degrés">
+              <output id="graph-angle-value" for="graph-angle" aria-hidden="true">3,4°</output>
+            </label>
+            <button type="button" data-graph-zoom="-1" aria-label="Dézoomer" title="Dézoomer (−)">−</button>
+            <button type="button" id="graph-fit" aria-label="Recentrer le graphe" title="Recentrer (0)">⤢</button>
+            <button type="button" data-graph-zoom="1" aria-label="Zoomer" title="Zoomer (+)">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="scroll flow-scroll" id="flow-list" hidden>
+        <div class="trail" id="trail" aria-label="Étapes du parcours"></div>
+        <div id="connections">
+          <div class="section-head">
+            <h2>Liens dans le code</h2>
+          </div>
+          <div id="branches"></div>
+        </div>
+      </div>
+    </section>
+    <div class="pane-splitter" data-splitter="right" role="separator" aria-orientation="vertical"
+      aria-controls="inspect" aria-label="Largeur du volet droit" aria-valuenow="20" tabindex="0"></div>
+    <section id="inspect" class="pane inspector" aria-labelledby="inspector-heading">
+      <div class="pane-head inspect-head">
+        <p class="eyebrow" id="inspect-kind">Code source</p>
+        <h2 id="inspector-heading"></h2>
+        <p class="location" id="inspect-location"></p>
+        <div id="inspect-tabs" class="segmented" aria-label="Contenu du panneau">
+          <button type="button" data-inspect="source" aria-pressed="true">Code</button>
+          <button type="button" data-inspect="review" aria-pressed="false">Revue</button>
+        </div>
+      </div>
+      <div class="scroll inspect-scroll" id="inspect-body"></div>
+    </section>
+  </main>
+  <footer class="statusbar">
+    <div class="status-info">
+      <span class="status-label"><span class="status-dot" aria-hidden="true"></span> Analyse AST</span>
+      <span id="feedback" role="status"></span>
+    </div>
+    <button id="theme-toggle" type="button" aria-label="Thème sombre" aria-pressed="false">
+      <span id="theme-icon" aria-hidden="true">☀</span>
+      <span id="theme-label" aria-hidden="true">Clair</span>
+    </button>
+    <span id="inventory"></span>
+  </footer>
+  <noscript>Active JavaScript pour explorer la revue.</noscript>
+</body>
+</html>
